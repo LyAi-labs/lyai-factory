@@ -1,0 +1,121 @@
+{
+  "$schema": "urn:lyai-factory:schemas:factory-sistema-diseno-reglas.json",
+  "version": "1.0.0",
+  "updated": "2026-11-04",
+  "fuentes": [
+    "docs/sistema-diseno/tokens.md",
+    "docs/sistema-diseno/componentes.md",
+    "docs/sistema-diseno/navegacion-y-exterior.md",
+    "$FACTORY_APP_ROOT/lyai-shared/registry.json"
+  ],
+  "viewports": {
+    "movil": { "width": 390, "height": 844 },
+    "escritorio": { "width": 1440, "height": 900 }
+  },
+  "reglas": [
+    {
+      "id": "SD-TOK-01",
+      "archivo": "docs/sistema-diseno/tokens.md",
+      "nombre": "Superficies duales sin negro puro #000000 en contenedor principal",
+      "categoria": "tokens",
+      "umbral": "backgroundColor principal != rgb(0, 0, 0) puro o con superficie definida",
+      "severidad_defecto": "medio",
+      "medicion_playwright": "getComputedStyle(document.body).backgroundColor"
+    },
+    {
+      "id": "SD-TOK-03",
+      "archivo": "docs/sistema-diseno/tokens.md",
+      "nombre": "Contraste WCAG 2.1 en textos visibles (>= 4.5:1 normal, >= 3.0:1 grande)",
+      "categoria": "tokens",
+      "umbral": ">= 90% de los textos visibles cumplen ratio WCAG AA",
+      "min_ratio_normal": 4.5,
+      "min_ratio_grande": 3.0,
+      "min_porcentaje_ok": 90.0,
+      "severidad_defecto": "alto",
+      "medicion_playwright": "contraste relativo WCAG 2.1 entre color y backgroundColor opaco efectivo"
+    },
+    {
+      "id": "SD-TOK-04",
+      "archivo": "docs/sistema-diseno/tokens.md",
+      "nombre": "Tipografia legible en movil (cuerpo >= 14px, badges >= 11px)",
+      "categoria": "tokens",
+      "umbral": "mediana fontSize >= 14px y minimo >= 11px en textos informativos",
+      "min_font_px": 11.0,
+      "mediana_cuerpo_px": 14.0,
+      "severidad_defecto": "medio",
+      "medicion_playwright": "getComputedStyle(el).fontSize en elementos con texto visible"
+    },
+    {
+      "id": "SD-TOK-08",
+      "archivo": "docs/sistema-diseno/tokens.md",
+      "nombre": "Ausencia de desbordamiento horizontal en movil (390x844)",
+      "categoria": "tokens",
+      "umbral": "document.documentElement.scrollWidth <= window.innerWidth + 1",
+      "max_overflow_px": 1,
+      "severidad_defecto": "alto",
+      "medicion_playwright": "document.documentElement.scrollWidth - window.innerWidth"
+    },
+    {
+      "id": "SD-COMP-01",
+      "archivo": "docs/sistema-diseno/componentes.md",
+      "nombre": "Tarjetas e imagenes cargadas sin recursos rotos",
+      "categoria": "componentes",
+      "umbral": "100% de <img> visibles con complete === true y naturalWidth > 0",
+      "severidad_defecto": "alto",
+      "medicion_playwright": "Array.from(document.images).filter(vis).every(i => i.complete && i.naturalWidth > 0)"
+    },
+    {
+      "id": "SD-COMP-04",
+      "archivo": "docs/sistema-diseno/componentes.md",
+      "nombre": "Boton primario / CTA con area tactil para guantes >= 48x48 px",
+      "categoria": "componentes",
+      "umbral": "CTA primario con height >= 48px y width >= 48px",
+      "min_cta_height_px": 48.0,
+      "min_cta_width_px": 48.0,
+      "severidad_defecto": "alto",
+      "medicion_playwright": "getBoundingClientRect() de botones CTA y controles principales"
+    },
+    {
+      "id": "SD-NAV-02",
+      "archivo": "docs/sistema-diseno/navegacion-y-exterior.md",
+      "nombre": "Controles interactivos visibles con etiqueta accesible (alternativa a gestos/voz)",
+      "categoria": "navegacion",
+      "umbral": ">= 90% de botones/enlaces visibles con texto o aria-label",
+      "min_porcentaje_accesible": 90.0,
+      "severidad_defecto": "medio",
+      "medicion_playwright": "botones y enlaces visibles con innerText, aria-label o title no vacio"
+    },
+    {
+      "id": "SD-EXT-01",
+      "archivo": "docs/sistema-diseno/navegacion-y-exterior.md",
+      "nombre": "Regla de guantes: objetivos tactiles primarios >= 48px y separacion >= 8px",
+      "categoria": "reglas_exterior",
+      "umbral": "altura maxima de CTA >= 48px y separacion entre controles >= 8px",
+      "min_target_px": 48.0,
+      "min_gap_px": 8.0,
+      "severidad_defecto": "alto",
+      "medicion_playwright": "getBoundingClientRect().height/width y distancia entre cajas tactiles"
+    },
+    {
+      "id": "SD-EXT-02",
+      "archivo": "docs/sistema-diseno/navegacion-y-exterior.md",
+      "nombre": "Regla de sol directo: contraste >= 4.5:1 y opacidad de texto >= 0.85",
+      "categoria": "reglas_exterior",
+      "umbral": "opacidad media de texto >= 0.85 y contraste WCAG >= 4.5:1",
+      "min_opacity": 0.85,
+      "min_contrast": 4.5,
+      "severidad_defecto": "alto",
+      "medicion_playwright": "getComputedStyle(el).opacity y ratio de luminancia WCAG 2.1"
+    },
+    {
+      "id": "SD-EXT-03",
+      "archivo": "docs/sistema-diseno/navegacion-y-exterior.md",
+      "nombre": "Regla de una sola mano: CTA primario o navegacion en los 2/3 inferiores del viewport movil",
+      "categoria": "reglas_exterior",
+      "umbral": "al menos un control primario o barra en rect.bottom >= viewportHeight * 0.33",
+      "min_thumb_zone_ratio": 0.33,
+      "severidad_defecto": "medio",
+      "medicion_playwright": "max(rect.bottom) / window.innerHeight en controles primarios"
+    }
+  ]
+}

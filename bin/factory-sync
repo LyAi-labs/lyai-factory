@@ -1,0 +1,153 @@
+#!/usr/bin/env python3
+"""factory-sync — sincroniza el núcleo común de lyai-factory a un proyecto por COPIA REAL versionada.
+
+Por qué copia y no enlaces simbólicos ni alias: los builds de Docker y los repos git separados de cada
+proyecto necesitan un árbol autocontenido y reproducible dentro del proyecto.
+
+Uso:
+  bin/factory-sync <proyecto>            # copia nucleo/ y docs/ a <proyecto>/.factory/ y escribe manifest.json
+  bin/factory-sync <proyecto> --check    # verifica que la copia local coincide con manifest.json y con lyai-factory
+"""
+import datetime
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SECCIONES = ("nucleo", "docs")
+IGNORAR = {"__pycache__", ".pyc", ".DS_Store"}
+
+
+def resolver_proyecto(arg):
+    if os.path.isdir(arg):
+        return os.path.abspath(arg)
+    cand = os.path.join(os.environ.get("FACTORY_APP_ROOT", os.path.join(os.path.dirname(ROOT), "app")), arg)
+    if os.path.isdir(cand):
+        return os.path.abspath(cand)
+    sys.exit(f"✗ no existe el proyecto: {arg}")
+
+
+def sha256_fichero(ruta):
+    h = hashlib.sha256()
+    with open(ruta, "rb") as f:
+        for bloque in iter(lambda: f.read(65536), b""):
+            h.update(bloque)
+    return h.hexdigest()
+
+
+def commit_actual():
+    try:
+        c = subprocess.check_output(["git", "-C", ROOT, "log", "-1", "--format=%H"], text=True).strip()
+        return c or "sin-commit"
+    except Exception:
+        return "sin-commit"
+
+
+def listar_fuente():
+    archivos = {}
+    for sec in SECCIONES:
+        base = os.path.join(ROOT, sec)
+        if not os.path.isdir(base):
+            continue
+        for dp, dirs, fs in os.walk(base, followlinks=False):
+            dirs[:] = sorted(d for d in dirs if d not in IGNORAR and not d.startswith("."))
+            for fn in sorted(fs):
+                if fn in IGNORAR or fn.endswith(".pyc") or fn == "manifest.json":
+                    continue
+                orig = os.path.join(dp, fn)
+                if os.path.islink(orig):
+                    sys.exit(f"✗ enlace simbólico no permitido en la fuente: {orig}")
+                rel = os.path.relpath(orig, ROOT)
+                archivos[rel] = sha256_fichero(orig)
+    return archivos
+
+
+def sincronizar(proy):
+    dest_factory = os.path.join(proy, ".factory")
+    archivos = listar_fuente()
+    for sec in SECCIONES:
+        destino_sec = os.path.join(dest_factory, sec)
+        if os.path.islink(destino_sec):
+            sys.exit(f"✗ el destino {destino_sec} es un enlace simbólico; abortando")
+        if os.path.isdir(destino_sec):
+            shutil.rmtree(destino_sec)
+    for rel, digest in sorted(archivos.items()):
+        orig = os.path.join(ROOT, rel)
+        dest = os.path.join(dest_factory, rel)
+        os.makedirs(os.path.dirname(dest), exist_ok=True)
+        shutil.copy2(orig, dest)
+        if rel.startswith("docs/agents/factory-") and rel.endswith(".md"):
+            for agents_dir in (os.path.join(proy, ".claude", "agents"), os.path.expanduser("~/.claude/agents")):
+                os.makedirs(agents_dir, exist_ok=True)
+                shutil.copy2(orig, os.path.join(agents_dir, os.path.basename(rel)))
+    man_path = os.path.join(dest_factory, "nucleo", "manifest.json")
+    os.makedirs(os.path.dirname(man_path), exist_ok=True)
+    man = {
+        "source": ROOT,
+        "commit": commit_actual(),
+        "synced_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
+        "files": {rel: {"sha256": digest} for rel, digest in sorted(archivos.items())},
+    }
+    with open(man_path, "w", encoding="utf8") as f:
+        json.dump(man, f, indent=2, ensure_ascii=False)
+        f.write("\n")
+    leeme = os.path.join(dest_factory, "LEEME-factory.md")
+    with open(leeme, "w", encoding="utf8") as f:
+        f.write(
+            "# Código sincronizado desde lyai-factory\n\n"
+            "NO EDITAR `.factory/nucleo/` ni `.factory/docs/` a mano. La fuente de verdad es el repositorio lyai-factory (`$FACTORY_HOME`).\n"
+            "Para actualizar: `$FACTORY_HOME/bin/factory-sync " + proy + "`.\n"
+            "Manifiesto: `.factory/nucleo/manifest.json`.\n"
+        )
+    print(f"✓ sincronizados {len(archivos)} ficheros en {dest_factory} (commit {man['commit'][:12]})")
+    return 0
+
+
+def comprobar(proy):
+    dest_factory = os.path.join(proy, ".factory")
+    man_path = os.path.join(dest_factory, "nucleo", "manifest.json")
+    if not os.path.isfile(man_path):
+        print(f"✗ no existe {man_path}", file=sys.stderr)
+        return 1
+    man = json.load(open(man_path, encoding="utf8"))
+    registrados = man.get("files") or {}
+    fuente = listar_fuente()
+    fallos = []
+    for rel, meta in sorted(registrados.items()):
+        esp = meta.get("sha256") if isinstance(meta, dict) else meta
+        ruta_local = os.path.join(dest_factory, rel)
+        if os.path.islink(ruta_local):
+            fallos.append(f"✗ ENLACE SIMBÓLICO prohibido: {rel}")
+        elif not os.path.isfile(ruta_local):
+            fallos.append(f"✗ FALTA fichero local: {rel}")
+        else:
+            actual = sha256_fichero(ruta_local)
+            if actual != esp:
+                fallos.append(f"✗ EDITADO A MANO: {rel}")
+            elif rel in fuente and fuente[rel] != esp:
+                fallos.append(f"↑ DESACTUALIZADO respecto a lyai-factory: {rel}")
+    for rel in sorted(set(fuente) - set(registrados)):
+        fallos.append(f"↑ NUEVO en lyai-factory sin sincronizar: {rel}")
+    if fallos:
+        for l in fallos:
+            print(l)
+        return 1
+    print(f"✓ al día ({len(registrados)} ficheros verificados, commit {man.get('commit', '?')[:12]})")
+    return 0
+
+
+def main(argv):
+    if not argv or argv[0] in ("-h", "--help"):
+        print(__doc__)
+        return 0
+    proy = resolver_proyecto(argv[0])
+    if "--check" in argv[1:]:
+        return comprobar(proy)
+    return sincronizar(proy)
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

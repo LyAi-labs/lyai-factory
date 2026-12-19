@@ -1,0 +1,96 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><link rel="icon" type="image/svg+xml" href="/factory/favicon.svg">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Factoría en vivo</title>
+<!-- Fuente: lyai-factory/nucleo/vivo.html (vivo.py la copia aqui). Sin CDN externos. Lee actual.json o <tarea>.json cada 2 s. -->
+<style>
+:root{--navy:#101958;--ink:#0f172a;--mut:#64748b;--line:#e2e8f0;--bg:#f1f5f9;--card:#fff;--ok:#16a34a;--run:#2563eb;--ko:#dc2626;--warn:#d97706;--code:#0f172a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--navy:#a5b4fc;--ink:#e2e8f0;--mut:#94a3b8;--line:#334155;--bg:#0b1120;--card:#111827}}
+:root[data-theme="dark"]{--navy:#a5b4fc;--ink:#e2e8f0;--mut:#94a3b8;--line:#334155;--bg:#0b1120;--card:#111827}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:system-ui,-apple-system,sans-serif;color:var(--ink)}
+.wrap{max-width:1100px;margin:0 auto;padding:16px 16px 60px}
+a.v{color:var(--navy);font-size:13px;font-weight:600;text-decoration:none}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px}
+.live{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:12px;color:var(--ko)}
+.live i{width:9px;height:9px;border-radius:50%;background:var(--ko);animation:p 1s infinite}
+.live.off{color:var(--mut)}.live.off i{background:var(--mut);animation:none}
+@keyframes p{50%{opacity:.25}}
+.kpi{display:flex;flex-direction:column;min-width:88px}.kpi b{font:700 18px ui-monospace,monospace}.kpi span{font-size:11px;color:var(--mut)}
+.tit{flex:1 1 260px;min-width:0}.tit b{display:block;font-size:14.5px}.tit span{font:500 11.5px ui-monospace,monospace;color:var(--mut);word-break:break-all}
+.carril{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:14px 0}
+.paso{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px;cursor:pointer;min-height:88px;transition:.25s}
+.paso h4{margin:0 0 4px;font-size:12.5px}.paso small{display:block;font-size:11px;color:var(--mut)}
+.paso .st{font:700 11px ui-monospace,monospace;margin-top:6px}.paso .ul{font:500 10.5px ui-monospace,monospace;color:var(--mut);margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.paso.wait{opacity:.55}.paso.run{border-color:var(--run);box-shadow:0 0 0 4px color-mix(in srgb,var(--run) 20%,transparent)}.paso.run .st{color:var(--run)}
+.paso.ok .st{color:var(--ok)}.paso.ok{border-color:color-mix(in srgb,var(--ok) 35%,var(--line))}
+.paso.ko{border-color:var(--ko)}.paso.ko .st{color:var(--ko)}.paso.hum{border-color:var(--warn)}.paso.hum .st{color:var(--warn)}
+.paso.sel{outline:2px solid var(--navy)}
+.grid{display:grid;grid-template-columns:1.45fr 1fr;gap:12px}@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0}.card h3{margin:0 0 10px;font-size:14px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tabs a{font-size:12px;font-weight:600;padding:8px 12px;border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}
+.tabs a.on{background:var(--navy);color:var(--card)}
+.ev{font-size:12.5px;line-height:1.5;border-left:3px solid var(--line);padding:4px 0 4px 10px;margin:0 0 8px;word-break:break-word}
+.ev b{display:block;font-size:11.5px;color:var(--mut);font-weight:600}.ev.mal{border-color:var(--ko)}
+pre{font:500 11.5px/1.5 ui-monospace,monospace;background:var(--code);color:#e2e8f0;border-radius:10px;padding:10px;overflow:auto;margin:0;max-height:480px}
+.add{color:#86efac}.del{color:#fca5a5}.hunk{color:#93c5fd}
+.tool{display:flex;gap:8px;font:500 11.5px ui-monospace,monospace;padding:5px 0;border-bottom:1px dashed var(--line);word-break:break-all}.tool em{color:var(--mut);font-style:normal;min-width:52px}
+.log{font:500 11.5px/1.6 ui-monospace,monospace;max-height:420px;overflow:auto}.log div{padding:3px 0;border-bottom:1px solid var(--bg)}.log em{color:var(--mut);font-style:normal}
+.vacio{color:var(--mut);font-size:13px}
+</style></head><body><div class="wrap">
+<a class="v" href="../">← tablero de la fábrica</a>
+<div class="top">
+ <span class="live off" id="live"><i></i><span id="lt">—</span></span>
+ <div class="tit"><b id="titulo">Cargando…</b><span id="sub"></span></div>
+ <div class="kpi"><b id="tiempo">—</b><span>transcurrido</span></div>
+ <div class="kpi"><b id="coste">—</b><span>coste (tope 5 $/día)</span></div>
+ <div class="kpi"><b id="ahora">—</b><span>paso actual</span></div>
+</div>
+<div class="carril" id="carril"></div>
+<div class="grid">
+ <div class="card"><h3 id="dt">Detalle del paso</h3><div class="tabs" id="tabs"></div><div id="dc"><p class="vacio">Pulsa un paso.</p></div></div>
+ <div class="card"><h3>Rastro en directo</h3><div class="log" id="log"></div></div>
+</div></div>
+<script>
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const run=new URLSearchParams(location.search).get('run');
+const url=(run&&/^[\w-]+$/.test(run)?run:'actual')+'.json';
+let D=null,selId=null,tab='ev',fijado=false,offset=0;
+const mmss=s=>s==null?'—':Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const usd=n=>(n||0).toFixed(2).replace('.',',')+' $';
+const ST={wait:'EN ESPERA',ok:'✓',ko:'✗',hum:'ESPERA TU OK'};
+function diffHtml(t){return t.split('\n').map(l=>{const e=esc(l);return l.startsWith('+')&&!l.startsWith('+++')?`<span class="add">${e}</span>`:l.startsWith('-')&&!l.startsWith('---')?`<span class="del">${e}</span>`:l.startsWith('@@')?`<span class="hunk">${e}</span>`:e}).join('\n')}
+function pinta(){if(!D)return;
+ const vivo=D.en_curso, ref=vivo?(Date.now()/1000-offset):(D.log.length?D.log[D.log.length-1][0]:D.ahora);
+ $('live').classList.toggle('off',!vivo);$('lt').textContent=vivo?'EN VIVO':D.estado;
+ $('titulo').textContent=D.titulo||D.tarea;$('sub').textContent=`${D.tarea} · ${D.rama||''} · ronda ${D.ronda}/2`;
+ $('tiempo').textContent=mmss(ref-D.t0);$('coste').textContent=usd(D.coste);
+ const corriendo=D.pasos.filter(p=>p.estado=='run');$('ahora').textContent=(D.etapa?'Caja: '+D.etapa+' · ':'')+(corriendo.map(p=>p.n).join(' + ')||(vivo?'—':'fin'));
+ $('carril').innerHTML=D.pasos.map(p=>{const dur=p.estado=='run'?'● '+mmss(ref-D.t0-p.t):p.estado=='ok'||p.estado=='ko'?`${ST[p.estado]} ${p.fin!=null&&p.t!=null?(p.fin-p.t).toFixed(1)+'s':''}${p.coste?' · '+usd(p.coste):''}`:ST[p.estado];
+  return `<div class="paso ${p.estado}${selId==p.id?' sel':''}" data-id="${esc(p.id)}"><h4>${esc(p.n)}</h4><small>${esc(p.s||'')}</small><div class="st">${esc(dur)}</div>${p.ultima?`<div class="ul">${esc(p.ultima)}</div>`:''}</div>`}).join('');
+ document.querySelectorAll('.paso').forEach(e=>e.onclick=()=>{selId=e.dataset.id;fijado=true;pinta()});
+ if(!fijado){const r=corriendo[corriendo.length-1]||D.pasos[D.pasos.length-1];selId=r&&r.id}
+ $('log').innerHTML=D.log.slice().reverse().map(([t,m])=>`<div><em>${new Date(t*1000).toLocaleTimeString('es-ES')}</em> ${esc(m)}</div>`).join('');
+ detalle()}
+function detalle(){const p=D.pasos.find(x=>x.id==selId);if(!p){return}
+ $('dt').textContent='Detalle · '+p.n;
+ const tiene={ev:1,diff:!!D.diff&&['builder','seguridad','ux','ui','codigo','approver','verificador','fin'].includes(p.rol),tools:!!(p.herramientas&&p.herramientas.length)};
+ if(!tiene[tab])tab='ev';
+ $('tabs').innerHTML=[['ev','Evidencia'],['diff','Diff'],['tools','Herramientas'+(p.herramientas?` (${p.herramientas.length})`:'')]].filter(([k])=>tiene[k]).map(([k,v])=>`<a class="${tab==k?'on':''}" data-t="${k}">${v}</a>`).join('');
+ document.querySelectorAll('.tabs a').forEach(a=>a.onclick=()=>{tab=a.dataset.t;detalle()});
+ let h='';
+ if(tab=='ev'){
+  if(p.status)h+=`<p class="ev"><b>Veredicto</b>${esc(p.status)}</p>`;
+  (p.hallazgos||[]).forEach(x=>h+=`<p class="ev mal"><b>Hallazgo</b>${esc(x)}</p>`);
+  (p.incidencias||[]).forEach(x=>h+=`<p class="ev mal"><b>Incidencia</b>${esc(x)}</p>`);
+  (p.evidencia||[]).forEach(x=>h+=`<p class="ev"><b>Evidencia</b>${esc(x)}</p>`);
+  Object.entries(p.datos||{}).forEach(([k,v])=>h+=`<p class="ev"><b>${esc(k)}</b>${esc(typeof v=='object'?JSON.stringify(v):v)}</p>`);
+  if(p.coste)h+=`<p class="ev"><b>Coste del paso</b>${usd(p.coste)}</p>`;
+  if(!h)h=`<p class="vacio">${p.estado=='run'?'Trabajando… la evidencia aparece al terminar el paso. Mira «Herramientas».':'Sin datos todavía.'}</p>`}
+ else if(tab=='diff')h=`<pre>${diffHtml(D.diff)}</pre>`;
+ else h=p.herramientas.slice().reverse().map(([t,x])=>`<div class="tool"><em>+${mmss(t)}</em>${esc(x)}</div>`).join('');
+ $('dc').innerHTML=h}
+async function carga(){try{const r=await fetch(url+'?_='+Date.now(),{cache:'no-store'});if(r.ok){D=await r.json();offset=Date.now()/1000-D.ahora}else if(!D){$('titulo').textContent='Aún no hay ninguna ejecución publicada'}}catch(e){}pinta()}
+carga();setInterval(carga,2000);setInterval(()=>D&&D.en_curso&&pinta(),1000);
+</script></body></html>

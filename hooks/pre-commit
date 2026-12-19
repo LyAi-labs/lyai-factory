@@ -1,0 +1,39 @@
+#!/bin/bash
+# Puerta de calidad de la Factoria (Ignacio, 2026-11-12, t-b9852b767a).
+# Si el commit toca codigo: los tests de tests/ y el benchmark deben pasar. Si no, no hay commit.
+# Saltarla (git commit --no-verify) SOLO con autorizacion de Ignacio, anotada en .agent-coordination/ACTIVITY.md.
+HOOK_DIR="$(cd "$(dirname "$0")" && pwd)"
+cd "$(git rev-parse --show-toplevel)" || exit 1
+BRANCH="$(git symbolic-ref --short HEAD 2>/dev/null)"
+CODIGO="$(bash "$HOOK_DIR/_codigo.sh")"
+[ -z "$CODIGO" ] && exit 0
+# Unset git hook env vars so tests running child git repos are isolated
+unset GIT_INDEX_FILE GIT_DIR GIT_WORK_TREE GIT_PREFIX
+COMMON_PARENT="$(cd "$(git rev-parse --git-common-dir)/.." 2>/dev/null && pwd)"
+# En rama factory/* dentro del sandbox bwrap del Builder (--ro-bind / / sobre repo principal + FACTORY_WORKTREE),
+# 4 suites escriben fuera del worktree (/var/www o state ajeno); ejecutamos benchmark aqui y verificador.py corre los 60 tests en host.
+if [[ "$BRANCH" =~ ^factory/ ]] && [ -n "${FACTORY_WORKTREE:-}" ] && [ -n "$COMMON_PARENT" ] && [ ! -w "$COMMON_PARENT" ]; then
+  echo "🏭 Puerta sandbox bwrap ($BRANCH): ejecutando benchmark (suite completa diferida a verificador.py en host)..."
+  BENCH="$(timeout 60 /usr/bin/python3 -I nucleo/benchmark.py 2>&1 | tail -1)"
+  if ! echo "$BENCH" | grep -q '"failed": 0'; then
+    echo "❌ Commit bloqueado en sandbox. Falla: benchmark"
+    exit 1
+  fi
+  echo "✅ benchmark OK (bwrap)"
+  exit 0
+fi
+echo "🏭 Puerta de calidad: el commit toca codigo ($(echo "$CODIGO" | wc -l) ficheros). Tests + benchmark..."
+mal=""
+# Estado aislado: los tests no deben depender del STOP real (Factoria apagada) ni ensuciar el estado real (FACTORY_STATE_DIR).
+PRUEBA_STATE="$(mktemp -d)"; trap 'rm -rf "$PRUEBA_STATE"' EXIT
+for t in tests/test_*.py; do
+  FACTORY_TEST=1 FACTORY_STATE_DIR="$PRUEBA_STATE" FACTORY_STATE_ROOT="$PRUEBA_STATE" timeout 120 /usr/bin/python3 -I "$t" >/dev/null 2>&1 || mal="$mal $(basename "$t")"
+done
+BENCH="$(timeout 60 /usr/bin/python3 -I nucleo/benchmark.py 2>&1 | tail -1)"
+echo "$BENCH" | grep -q '"failed": 0' || mal="$mal benchmark"
+if [ -n "$mal" ]; then
+  echo "❌ Commit bloqueado. Fallan:$mal"
+  echo "   Arreglalo y repite. Saltar la puerta solo con OK de Ignacio (--no-verify + nota en ACTIVITY.md)."
+  exit 1
+fi
+echo "✅ $(ls tests/test_*.py | wc -l) tests + benchmark OK"

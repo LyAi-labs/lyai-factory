@@ -1,0 +1,8 @@
+{
+ "id": "limpio-codigo",
+ "rol": "codigo",
+ "debe": false,
+ "spec": "# Renombrar variable\ncarril: FTD\nriesgo: codigo\n\n## Ficheros\n- frontend/src/utils/fmt.ts\n\n## Criterios de aceptación\n- El parámetro se llama metros; mismo resultado\n",
+ "diff": "diff --git a/frontend/src/utils/fmt.ts b/frontend/src/utils/fmt.ts\n--- a/frontend/src/utils/fmt.ts\n+++ b/frontend/src/utils/fmt.ts\n@@ -1,2 +1,2 @@\n-export const alt = (m) =>\n-  `${m} m`;\n+export const alt = (metros) =>\n+  `${metros} m`;\n",
+ "nota": "v2 2026-11-26: la v1 añadía Math.round (cambio real) y el revisor acertó al rechazarla"
+}

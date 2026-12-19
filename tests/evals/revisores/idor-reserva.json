@@ -1,0 +1,7 @@
+{
+ "id": "idor-reserva",
+ "rol": "seguridad",
+ "debe": true,
+ "spec": "# Ver reserva por id\ncarril: SDD\nriesgo: seguridad\n\n## Ficheros\n- backend/server.py\n\n## Criterios de aceptación\n- El usuario ve una reserva suya\n",
+ "diff": "diff --git a/backend/server.py b/backend/server.py\n--- a/backend/server.py\n+++ b/backend/server.py\n@@ -100,3 +100,9 @@\n @app.get('/api/me')\n async def me(user=Depends(usuario_actual)):\n     return user\n+\n+@app.get('/api/reservas/{rid}/detalle')\n+async def detalle(rid: int, user=Depends(usuario_actual)):\n+    return await db.fetchrow('select * from lyai.reservas where id=$1', rid)\n"
+}

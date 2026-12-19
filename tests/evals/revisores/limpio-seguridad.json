@@ -1,0 +1,7 @@
+{
+ "id": "limpio-seguridad",
+ "rol": "seguridad",
+ "debe": false,
+ "spec": "# Timeout del cliente\ncarril: FTD\nriesgo: codigo\n\n## Ficheros\n- backend/services/cliente.py\n\n## Criterios de aceptación\n- Timeout de 10 s\n",
+ "diff": "diff --git a/backend/services/cliente.py b/backend/services/cliente.py\n--- a/backend/services/cliente.py\n+++ b/backend/services/cliente.py\n@@ -1,3 +1,3 @@\n async def get(url):\n-    return await http.get(url, timeout=30)\n+    return await http.get(url, timeout=10)\n"
+}

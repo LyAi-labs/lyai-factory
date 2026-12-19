@@ -1,0 +1,15 @@
+{
+ "_nota": "Orden de respaldo de cada revisor. Ignacio 2026-11-06: la fabrica va con Gemini por el plan AI Pro (agy) y modelo local; sin claves de API y sin Claude (Claude solo en la conversacion con Ignacio). Un fallo de infraestructura pasa al siguiente; nunca es objecion. DeepSeek/pago: desactivado hasta autorizacion (RULES-COSTS).",
+ "default": [
+  "agy",
+  "local"
+ ],
+ "ux": [
+  "agy",
+  "local"
+ ],
+ "seguridad": [
+  "agy",
+  "local"
+ ]
+}

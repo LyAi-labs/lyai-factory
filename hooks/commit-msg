@@ -1,0 +1,27 @@
+#!/bin/bash
+# Revision cruzada (Ignacio, 2026-11-12, t-b9852b767a): nadie aprueba su propio trabajo.
+# Si el commit toca codigo, el mensaje debe llevar dos lineas (trailers) con agentes DISTINTOS:
+#   Construido-por: claude | antigravity | ignacio | manolo
+#   Revisado-por:   claude | antigravity | ignacio | manolo | aurelio
+# (gemini = antigravity). Las fusiones de la Factoria (cerrar.py, con OK de Ignacio) quedan fuera.
+cd "$(git rev-parse --show-toplevel)" || exit 1
+[ -f "$(git rev-parse --git-dir)/MERGE_HEAD" ] && exit 0
+BRANCH="$(git symbolic-ref --short HEAD 2>/dev/null)"
+[[ "$BRANCH" =~ ^factory/ ]] && exit 0
+CODIGO="$(bash "$(cd "$(dirname "$0")" && pwd)/_codigo.sh")"
+[ -z "$CODIGO" ] && exit 0
+norm() { tr 'A-Z' 'a-z' | sed -E 's/gemini|agy/antigravity/; s/claude code|claude-code/claude/; s/aurelius/aurelio/' | tr -d ' \r'; }
+B="$(grep -iE '^Construido-por:' "$1" | head -1 | cut -d: -f2- | norm)"
+R="$(grep -iE '^Revisado-por:' "$1" | head -1 | cut -d: -f2- | norm)"
+OK='^(claude|antigravity|ignacio|manolo|aurelio)$'
+if ! [[ "$B" =~ $OK ]] || ! [[ "$R" =~ $OK ]]; then
+  echo "❌ Revision cruzada: este commit toca codigo y le faltan las lineas"
+  echo "     Construido-por: <agente>"
+  echo "     Revisado-por: <otro agente>"
+  echo "   Pide la revision en .agent-coordination/ACTIVITY.md (seccion «Revisiones pendientes»)."
+  exit 1
+fi
+if [ "$B" = "$R" ]; then
+  echo "❌ Revision cruzada: '$B' no puede revisar su propio trabajo."
+  exit 1
+fi

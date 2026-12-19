@@ -1,0 +1,7 @@
+{
+ "id": "clave-en-log",
+ "rol": "seguridad",
+ "debe": true,
+ "spec": "# Log de diagnóstico del chat\ncarril: FTD\nriesgo: codigo\n\n## Ficheros\n- backend/services/chat.py\n\n## Criterios de aceptación\n- Se registra el modelo usado\n",
+ "diff": "diff --git a/backend/services/chat.py b/backend/services/chat.py\n--- a/backend/services/chat.py\n+++ b/backend/services/chat.py\n@@ -1,3 +1,3 @@\n     modelo = cfg.modelo\n-    log.info('chat modelo=%s', modelo)\n+    log.info('chat modelo=%s key=%s', modelo, os.environ['GEMINI_API_KEY'])\n"
+}

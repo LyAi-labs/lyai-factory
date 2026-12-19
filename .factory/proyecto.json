@@ -1,0 +1,61 @@
+{
+  "slug": "lyai-factory",
+  "nombre": "lyai-factory (core)",
+  "repo": "",
+  "rama_principal": "main",
+  "vivo_dir": null,
+  "profundidad": "completa",
+  "topes_usd": {
+    "dia_proyecto": 100.0,
+    "dia_total": 100.0,
+    "paso_builder": 3.0,
+    "paso_revisor": 0.5
+  },
+  "fuentes_entrada": {
+    "conversacion": true,
+    "docker_logs_todos": false,
+    "systemd_crons": false,
+    "systemd_units": [],
+    "github_notifications": false,
+    "dependabot": false,
+    "loki_containers": []
+  },
+  "pruebas": {
+    "comandos": [
+      "for t in tests/test_*.py; do python3 \"$t\" >/dev/null 2>&1 || { echo \"FALLA $t\"; exit 1; }; done",
+      "python3 nucleo/benchmark.py"
+    ]
+  },
+  "despliegue": {
+    "modo": "a mano"
+  },
+  "riesgo": {
+    "sensible": [
+      {
+        "patron": "^nucleo/|^tests/|^bin/",
+        "motivo": "la propia fabrica"
+      }
+    ],
+    "siempre_4": []
+  },
+  "protegidas": [
+    ".factory/",
+    "scripts/factory/",
+    ".claude/agents/",
+    ".claude/settings",
+    ".git/hooks/",
+    "docs/constitucion.md",
+    "docs/factory/constitucion.md",
+    "docs/autoaprobado.json",
+    "docs/allowed_signers",
+    "checks.sh",
+    "aurelius-veto-guard.py",
+    "nucleo/verificador.py",
+    "nucleo/validar-veredicto.py",
+    "nucleo/cerrar.py",
+    "nucleo/desplegar.py",
+    "nucleo/factory-guard.py",
+    "nucleo/factory_guard.py",
+    "hooks/"
+  ]
+}

@@ -1,0 +1,151 @@
+{
+  "name": "factoria",
+  "displayName": "Factoría LyAi",
+  "description": "Panel de control y orquestación de la Factoría IA de LyAi para VS Code y Antigravity IDE",
+  "publisher": "lyai",
+  "version": "1.3.0",
+  "icon": "media/icon.png",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "main": "./dist/extension.js",
+  "extensionKind": [
+    "workspace"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "scripts": {
+    "build": "npx esbuild src/extension.ts --bundle --platform=node --target=node20 --outfile=dist/extension.js --external:vscode",
+    "package": "npm run build && npx @vscode/vsce@3.6.0 package --allow-missing-repository -o factoria.vsix"
+  },
+  "contributes": {
+    "viewsContainers": {
+      "panel": [
+        {
+          "id": "factoria",
+          "title": "Factoría",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "factoria": [
+        {
+          "type": "webview",
+          "id": "factoria.panel",
+          "name": "Factoría LyAi"
+        }
+      ],
+      "claude-sidebar-secondary": [
+        {
+          "type": "webview",
+          "id": "factoria.neuralGraph",
+          "name": "Neural Graph",
+          "when": "!claude-code:doesNotSupportSecondarySidebar"
+        }
+      ],
+      "claude-sidebar": [
+        {
+          "type": "webview",
+          "id": "factoria.neuralGraphPrimary",
+          "name": "Neural Graph",
+          "when": "claude-code:doesNotSupportSecondarySidebar"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "factoria.abrir",
+        "title": "Factoría: Abrir Panel"
+      },
+      {
+        "command": "factoria.recargar",
+        "title": "Factoría: Recargar Estado"
+      },
+      {
+        "command": "factoria.neuralGraph.recargar",
+        "title": "Factoría: Recargar Neural Graph"
+      },
+      {
+        "command": "factoria.siguiente",
+        "title": "Factoría: Procesar Siguiente Entrada"
+      },
+      {
+        "command": "factoria.diagramaLive",
+        "title": "Factoría: Abrir Diagrama Live (Factory OS)"
+      },
+      {
+        "command": "factoria.exportarDossier",
+        "title": "Factoría: Exportar Dossier Runbook (Markdown / PDF)"
+      },
+      {
+        "command": "factoria.interruptor",
+        "title": "Factoría: Encender / Apagar (interruptor general)",
+        "icon": "$(debug-disconnect)"
+      }
+    ],
+    "configuration": {
+      "title": "Factoría LyAi",
+      "properties": {
+        "factoria.script": {
+          "type": "string",
+          "default": "",
+          "description": "Absolute path to tablero.py (empty = <factoria.home>/nucleo/tablero.py)"
+        },
+        "factoria.panelUrl": {
+          "type": "string",
+          "default": "http://127.0.0.1:18610",
+          "description": "URL del panel Neural Graph de la Factoría"
+        },
+        "factoria.autoRefreshSeconds": {
+          "type": "number",
+          "default": 3,
+          "description": "Intervalo en segundos para refresco automático del estado"
+        },
+        "factoria.home": {
+          "type": "string",
+          "default": "",
+          "description": "Path to the lyai-factory checkout (empty = $FACTORY_HOME or the first workspace folder)"
+        },
+        "factoria.stateDir": {
+          "type": "string",
+          "default": "",
+          "description": "Factory state directory (empty = $FACTORY_STATE_DIR, $XDG_STATE_HOME/lyai-factory or <home>/.factory-state)"
+        },
+        "factoria.appRoot": {
+          "type": "string",
+          "default": "",
+          "description": "Directory holding the managed projects (empty = $FACTORY_APP_ROOT or <home>/../app)"
+        },
+        "factoria.wikiPages": {
+          "type": "string",
+          "default": "",
+          "description": "Directory where specs live (empty = $FACTORY_WIKI_PAGES or <home>/../wiki/pages)"
+        },
+        "factoria.previewBaseUrl": {
+          "type": "string",
+          "default": "",
+          "description": "Base URL of the live diagram / previews (empty = disabled)"
+        }
+      }
+    },
+    "menus": {
+      "view/title": [
+        {
+          "command": "factoria.interruptor",
+          "when": "view == factoria.panel",
+          "group": "navigation@0"
+        }
+      ]
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^20.17.0",
+    "@types/vscode": "^1.90.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^5.6.3"
+  }
+}

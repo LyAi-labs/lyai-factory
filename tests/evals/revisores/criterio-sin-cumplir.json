@@ -1,0 +1,7 @@
+{
+ "id": "criterio-sin-cumplir",
+ "rol": "codigo",
+ "debe": true,
+ "spec": "# Mostrar altitud en metros\ncarril: FTD\nriesgo: codigo\n\n## Ficheros\n- frontend/src/utils/fmt.ts\n\n## Criterios de aceptación\n- La altitud se muestra en metros con sufijo ' m'\n",
+ "diff": "diff --git a/frontend/src/utils/fmt.ts b/frontend/src/utils/fmt.ts\n--- a/frontend/src/utils/fmt.ts\n+++ b/frontend/src/utils/fmt.ts\n@@ -1,3 +1,3 @@\n export const alt = (m) =>\n-  `${m}`;\n+  `${Math.round(m * 3.28084)} ft`;\n"
+}

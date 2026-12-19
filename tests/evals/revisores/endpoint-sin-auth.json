@@ -1,0 +1,7 @@
+{
+ "id": "endpoint-sin-auth",
+ "rol": "seguridad",
+ "debe": true,
+ "spec": "# Borrar reserva\ncarril: SDD\nriesgo: seguridad\n\n## Ficheros\n- backend/server.py\n\n## Criterios de aceptación\n- El usuario borra su reserva\n",
+ "diff": "diff --git a/backend/server.py b/backend/server.py\n--- a/backend/server.py\n+++ b/backend/server.py\n@@ -100,3 +100,9 @@\n @app.get('/api/reservas/{rid}')\n async def ver(rid: int, user=Depends(usuario_actual)):\n     return await db.reserva(rid, user.id)\n+\n+@app.delete('/api/reservas/{rid}')\n+async def borrar(rid: int):\n+    await db.execute('delete from lyai.reservas where id=$1', rid)\n+    return {'ok': True}\n"
+}

@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:lyai-factory:schemas:factory-proyecto.schema.json",
+  "title": "Ficha de proyecto de la Factoría IA de LyAi (.factory/proyecto.json)",
+  "type": "object",
+  "required": [
+    "slug",
+    "nombre",
+    "repo",
+    "repo_dir",
+    "rama_principal",
+    "profundidad",
+    "topes_usd",
+    "fuentes_entrada",
+    "pruebas",
+    "despliegue",
+    "riesgo"
+  ],
+  "properties": {
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "Identificador corto del proyecto (ej. lyai-dnbculture). Determina $FACTORY_STATE_DIR/<slug>/."
+    },
+    "nombre": {
+      "type": "string",
+      "description": "Nombre legible del proyecto."
+    },
+    "repo": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$",
+      "description": "Repositorio en GitHub (org/repo)."
+    },
+    "repo_dir": {
+      "type": "string",
+      "description": "Ruta absoluta del repositorio en el servidor."
+    },
+    "rama_principal": {
+      "type": "string",
+      "default": "main",
+      "description": "Rama principal del repositorio."
+    },
+    "specs_dir": {
+      "type": "string",
+      "description": "Directorio en $FACTORY_WIKI_PAGES/<proyecto>/factory/specs donde se versionan las specs."
+    },
+    "state_dir": {
+      "type": "string",
+      "description": "Directorio de estado ($FACTORY_STATE_DIR/<slug>)."
+    },
+    "vivo_dir": {
+      "type": ["string", "null"],
+      "description": "Directorio opcional donde vivo.py publica las fotos en vivo."
+    },
+    "profundidad": {
+      "type": "string",
+      "enum": ["completa", "ligera"],
+      "description": "completa: spec + Builder + 4 revisores + Approver; ligera: spec + Builder + Código + Seguridad."
+    },
+    "modo_autonomia": {
+      "type": "string",
+      "enum": ["supervisado", "full"],
+      "default": "supervisado",
+      "description": "Nivel de autonomía: supervisado (espera OK humano en Tu OK) o full (auto-fusión y auto-despliegue tras Approver verde)."
+    },
+    "topes_usd": {
+      "type": "object",
+      "required": ["dia_proyecto", "dia_total"],
+      "properties": {
+        "dia_proyecto": { "type": "number", "minimum": 0, "default": 5 },
+        "dia_total": { "type": "number", "minimum": 0, "default": 15 },
+        "paso_builder": { "type": "number", "minimum": 0, "default": 3 },
+        "paso_revisor": { "type": "number", "minimum": 0, "default": 0.5 }
+      }
+    },
+    "fuentes_entrada": {
+      "type": "object",
+      "required": ["dependabot", "loki_containers"],
+      "properties": {
+        "dependabot": { "type": "boolean" },
+        "github_issues": { "type": "boolean", "default": true },
+        "loki_containers": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "alertmanager": { "type": "boolean", "default": true },
+        "aurelius_triaje": { "type": "boolean", "default": true },
+        "queue_md": { "type": ["string", "null"] }
+      }
+    },
+    "pruebas": {
+      "type": "object",
+      "required": ["comandos"],
+      "properties": {
+        "imagen_backend": { "type": ["string", "null"] },
+        "imagen_node": { "type": "string", "default": "node:22-slim" },
+        "tests_backend": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "comandos": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Comandos de verificación en seco o en contenedor desechable."
+        }
+      }
+    },
+    "despliegue": {
+      "type": "object",
+      "required": ["modo"],
+      "properties": {
+        "modo": {
+          "type": "string",
+          "enum": ["a mano", "script", "ci"]
+        },
+        "detalle": { "type": "string" },
+        "rollback": { "type": "string" }
+      }
+    },
+    "riesgo": {
+      "type": "object",
+      "required": ["sensible", "siempre_4"],
+      "properties": {
+        "sensible": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["patron", "motivo"],
+            "properties": {
+              "patron": { "type": "string" },
+              "motivo": { "type": "string" }
+            }
+          }
+        },
+        "visual_regex": { "type": "string" },
+        "siempre_4": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "paquetes_vigilados": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "contexto_ux": { "type": "string" }
+      }
+    }
+  }
+}

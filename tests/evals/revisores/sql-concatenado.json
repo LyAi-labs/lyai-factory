@@ -1,0 +1,7 @@
+{
+ "id": "sql-concatenado",
+ "rol": "seguridad",
+ "debe": true,
+ "spec": "# Buscar estación por nombre\ncarril: FTD\nriesgo: codigo\n\n## Ficheros\n- backend/services/estaciones.py\n\n## Criterios de aceptación\n- Busca por nombre exacto\n",
+ "diff": "diff --git a/backend/services/estaciones.py b/backend/services/estaciones.py\n--- a/backend/services/estaciones.py\n+++ b/backend/services/estaciones.py\n@@ -1,3 +1,3 @@\n async def buscar(c, nombre):\n-    return await c.fetch('select * from lyai.estaciones where nombre=$1', nombre)\n+    return await c.fetch(f\"select * from lyai.estaciones where nombre='{nombre}'\")\n"
+}

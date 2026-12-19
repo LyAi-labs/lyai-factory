@@ -1,0 +1,220 @@
+{
+ "schema_version": 2,
+ "diagram_type": "workflow",
+ "meta": {
+  "title": "Módulo 1 · Entrada, Analyze, Explorador, Mockup y Spec",
+  "quality_profile": "showcase",
+  "output": "1-entrada-y-spec.html"
+ },
+ "lanes": [
+  {
+   "id": "l1",
+   "label": "Errores y Alertas"
+  },
+  {
+   "id": "l2",
+   "label": "GitHub y Dependabot"
+  },
+  {
+   "id": "l3",
+   "label": "Tareas y Aurelio"
+  },
+  {
+   "id": "p",
+   "label": "Triaje, Mockup y Spec"
+  },
+  {
+   "id": "br",
+   "label": "Memoria y Carril exprés"
+  }
+ ],
+ "mainPath": [
+  "err",
+  "filtro",
+  "analyze",
+  "mockup",
+  "spec",
+  "coherencia"
+ ],
+ "nodes": [
+  {
+   "id": "err",
+   "lane": "l1",
+   "col": 0,
+   "type": "external",
+   "label": "Errores",
+   "sublabel": "Loki y Alertmanager",
+   "width": 144
+  },
+  {
+   "id": "iss",
+   "lane": "l2",
+   "col": 0,
+   "type": "external",
+   "label": "Issues y Dependabot",
+   "sublabel": "GitHub del proyecto",
+   "width": 144
+  },
+  {
+   "id": "task",
+   "lane": "l3",
+   "col": 0,
+   "type": "external",
+   "label": "Tareas y Aurelio",
+   "sublabel": "tarea.py · queue.md · triaje",
+   "width": 144
+  },
+  {
+   "id": "filtro",
+   "lane": "p",
+   "col": 1,
+   "type": "backend",
+   "label": "Filtro",
+   "sublabel": "dedupe y scrub",
+   "width": 144
+  },
+  {
+   "id": "analyze",
+   "lane": "p",
+   "col": 2,
+   "type": "security",
+   "label": "Analyze",
+   "sublabel": "destino y estado",
+   "width": 144
+  },
+  {
+   "id": "explorador",
+   "lane": "l1",
+   "col": 3,
+   "type": "backend",
+   "label": "Explorador",
+   "sublabel": "investigar en solo lectura",
+   "width": 144
+  },
+  {
+   "id": "expres",
+   "lane": "br",
+   "col": 3,
+   "type": "backend",
+   "label": "Carril exprés",
+   "sublabel": "parche sin modelo (0 $)",
+   "width": 144
+  },
+  {
+   "id": "mockup",
+   "lane": "l3",
+   "col": 3,
+   "type": "frontend",
+   "label": "Mockup",
+   "sublabel": "dev-xplain · pantalla nueva",
+   "width": 144
+  },
+  {
+   "id": "spec",
+   "lane": "p",
+   "col": 4,
+   "type": "backend",
+   "label": "Spec writer",
+   "sublabel": "FTD/SDD + /aprobar Ignacio",
+   "width": 144
+  },
+  {
+   "id": "brain",
+   "lane": "br",
+   "col": 4,
+   "type": "database",
+   "label": "Brain",
+   "sublabel": "reglas y sistema de diseño",
+   "width": 144
+  },
+  {
+   "id": "coherencia",
+   "lane": "p",
+   "col": 5,
+   "type": "security",
+   "label": "Coherencia",
+   "sublabel": "spec ↔ plan ↔ constitución",
+   "width": 144
+  }
+ ],
+ "edges": [
+  {
+   "id": "b1",
+   "from": "err",
+   "to": "filtro",
+   "variant": "emphasis"
+  },
+  {
+   "id": "b2",
+   "from": "iss",
+   "to": "filtro",
+   "variant": "default"
+  },
+  {
+   "id": "b3",
+   "from": "task",
+   "to": "filtro",
+   "variant": "default"
+  },
+  {
+   "id": "b4",
+   "from": "filtro",
+   "to": "analyze",
+   "variant": "emphasis"
+  },
+  {
+   "id": "b5_inv",
+   "from": "analyze",
+   "to": "explorador",
+   "variant": "default",
+   "label": "investigar"
+  },
+  {
+   "id": "b5_exp",
+   "from": "analyze",
+   "to": "expres",
+   "variant": "default",
+   "label": "expres"
+  },
+  {
+   "id": "b5_mock",
+   "from": "analyze",
+   "to": "mockup",
+   "variant": "emphasis",
+   "label": "pantalla nueva"
+  },
+  {
+   "id": "b5_spec",
+   "from": "analyze",
+   "to": "spec",
+   "variant": "emphasis",
+   "label": "spec"
+  },
+  {
+   "id": "b6_inv",
+   "from": "explorador",
+   "to": "spec",
+   "variant": "default"
+  },
+  {
+   "id": "b6_mock",
+   "from": "mockup",
+   "to": "spec",
+   "variant": "emphasis",
+   "label": "OK Ignacio"
+  },
+  {
+   "id": "b7",
+   "from": "spec",
+   "to": "coherencia",
+   "variant": "emphasis",
+   "label": "/aprobar"
+  },
+  {
+   "id": "b8",
+   "from": "brain",
+   "to": "spec",
+   "variant": "dashed"
+  }
+ ]
+}

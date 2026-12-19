@@ -1,0 +1,10 @@
+src/**
+.github/**
+node_modules/**
+*.vsix
+tsconfig.json
+.gitignore
+instalar.sh
+**/*.map
+!THIRD_PARTY_NOTICES.md
+!LICENSE

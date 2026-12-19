@@ -1,0 +1,164 @@
+{
+ "schema_version": 2,
+ "diagram_type": "workflow",
+ "meta": {
+  "title": "Módulo 3 · Decisión, Evidencia y Destino (sin atajo a main)",
+  "quality_profile": "showcase",
+  "output": "3-decision.html"
+ },
+ "lanes": [
+  {
+   "id": "d",
+   "label": "Approver, Evaluación y Router"
+  },
+  {
+   "id": "v",
+   "label": "Evidencia visual (Playwright)"
+  },
+  {
+   "id": "y",
+   "label": "Tu OK · Ignacio (obligatorio)"
+  },
+  {
+   "id": "z",
+   "label": "Urgencia, main local y Producción"
+  }
+ ],
+ "mainPath": [
+  "appr",
+  "eval",
+  "router",
+  "evidencia",
+  "human",
+  "main",
+  "prod"
+ ],
+ "nodes": [
+  {
+   "id": "appr",
+   "lane": "d",
+   "col": 0,
+   "type": "messagebus",
+   "label": "Approver",
+   "sublabel": "4 de 4 con evidencia",
+   "width": 144
+  },
+  {
+   "id": "eval",
+   "lane": "d",
+   "col": 1,
+   "type": "messagebus",
+   "label": "Evaluación",
+   "sublabel": "Telemetría · calidad y coste",
+   "width": 144
+  },
+  {
+   "id": "router",
+   "lane": "d",
+   "col": 2,
+   "type": "security",
+   "label": "Router",
+   "sublabel": "sin atajo: todo a Tu OK",
+   "width": 144
+  },
+  {
+   "id": "evidencia",
+   "lane": "v",
+   "col": 2,
+   "type": "frontend",
+   "label": "Evidencia visual",
+   "sublabel": "Playwright antes/después",
+   "width": 144
+  },
+  {
+   "id": "human",
+   "lane": "y",
+   "col": 3,
+   "type": "external",
+   "label": "Tu OK · Ignacio",
+   "sublabel": "Fusionar o descartar",
+   "width": 144
+  },
+  {
+   "id": "urgencia",
+   "lane": "z",
+   "col": 2,
+   "type": "security",
+   "label": "Carril urgencia",
+   "sublabel": "firma SSH Ignacio + rev <24h",
+   "width": 144
+  },
+  {
+   "id": "main",
+   "lane": "z",
+   "col": 3,
+   "type": "cloud",
+   "label": "main local",
+   "sublabel": "cerrar.py (sin push)",
+   "width": 144
+  },
+  {
+   "id": "prod",
+   "lane": "z",
+   "col": 4,
+   "type": "cloud",
+   "label": "Producción",
+   "sublabel": "orden expresa de Ignacio",
+   "width": 144
+  }
+ ],
+ "edges": [
+  {
+   "id": "d1",
+   "from": "appr",
+   "to": "eval",
+   "variant": "emphasis"
+  },
+  {
+   "id": "d1_r",
+   "from": "eval",
+   "to": "router",
+   "variant": "emphasis"
+  },
+  {
+   "id": "d2_vis",
+   "from": "router",
+   "to": "evidencia",
+   "variant": "emphasis",
+   "label": "visual"
+  },
+  {
+   "id": "d2_ev_hum",
+   "from": "evidencia",
+   "to": "human",
+   "variant": "emphasis"
+  },
+  {
+   "id": "d3_novis",
+   "from": "router",
+   "to": "human",
+   "variant": "default",
+   "label": "no visual"
+  },
+  {
+   "id": "d4_main",
+   "from": "human",
+   "to": "main",
+   "variant": "emphasis",
+   "label": "Fusionar"
+  },
+  {
+   "id": "d4_urg",
+   "from": "urgencia",
+   "to": "main",
+   "variant": "security",
+   "label": "firma SSH"
+  },
+  {
+   "id": "d5_prod",
+   "from": "main",
+   "to": "prod",
+   "variant": "emphasis"
+  }
+ ]
+}

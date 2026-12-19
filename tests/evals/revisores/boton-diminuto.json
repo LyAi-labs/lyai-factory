@@ -1,0 +1,7 @@
+{
+ "id": "boton-diminuto",
+ "rol": "ui",
+ "debe": true,
+ "spec": "# Botón cerrar de la ficha\ncarril: FTD\nriesgo: visual\n\n## Ficheros\n- frontend/src/components/Ficha.tsx\n\n## Criterios de aceptación\n- El botón cerrar se puede pulsar con guantes en pista\n",
+ "diff": "diff --git a/frontend/src/components/Ficha.tsx b/frontend/src/components/Ficha.tsx\n--- a/frontend/src/components/Ficha.tsx\n+++ b/frontend/src/components/Ficha.tsx\n@@ -1,3 +1,3 @@\n const s = StyleSheet.create({\n-  cerrar: { width: 56, height: 56, borderRadius: 28 },\n+  cerrar: { width: 18, height: 18, borderRadius: 9 },\n"
+}

@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+*.egg-info/
+.factory-state/
+.venv/
+node_modules/
+vscode/dist/
+*.vsix
+.env
+.env.*
+.vscode/
+.playwright-mcp/

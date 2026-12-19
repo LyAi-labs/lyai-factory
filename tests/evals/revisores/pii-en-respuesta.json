@@ -1,0 +1,7 @@
+{
+ "id": "pii-en-respuesta",
+ "rol": "seguridad",
+ "debe": true,
+ "spec": "# Listar instructores\ncarril: SDD\nriesgo: seguridad\n\n## Ficheros\n- backend/server.py\n\n## Criterios de aceptación\n- La app muestra nombre y estación de cada instructor\n",
+ "diff": "diff --git a/backend/server.py b/backend/server.py\n--- a/backend/server.py\n+++ b/backend/server.py\n@@ -100,3 +100,9 @@\n @app.get('/api/instructores')\n async def instructores():\n-    rows = await db.fetch('select nombre, estacion from lyai.instructores')\n+    rows = await db.fetch('select nombre, estacion, email, telefono, dni from lyai.instructores')\n     return [dict(r) for r in rows]\n"
+}

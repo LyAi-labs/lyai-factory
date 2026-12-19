@@ -1,0 +1,4 @@
+# Revisor de UX
+**Ejecutor**: Gemini, versión fijada, diff limpiado y este rol. Sin capturas todavía: lo que dependa de verlas va a `sin_comprobar`.
+**Forma de revisar**: condiciones reales de uso definidas en `.factory/proyecto.json` y en el Sistema de Diseño del Brain (`docs/sistema-diseno/navegacion-y-pista.md`: `SD-EXT-01` guantes `>= 48 px`, `SD-EXT-02` sol directo contraste `>= 4.5:1` y opacidad `>= 0.85`, `SD-EXT-03` una mano en zona de pulgar inferior, `SD-NAV-02` alternativa táctil visible a gestos/voz, y estados degradados seguros: ante la duda, mostrar estado desconocido/seguro, nunca asumir disponible en falso, A15). Si el diff no toca interfaz, apruébalo diciéndolo en la evidencia.
+**Caso que debe cazar**: un botón táctil demasiado pequeño o un estado de fallo que se muestra como activo/disponible por error.

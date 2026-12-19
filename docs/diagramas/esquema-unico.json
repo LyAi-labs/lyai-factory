@@ -1,0 +1,358 @@
+{
+ "schema_version": 2,
+ "diagram_type": "workflow",
+ "meta": {
+  "title": "Factoría IA de LyAi · esquema completo",
+  "quality_profile": "showcase",
+  "output": "esquema-unico.html",
+  "views": [
+   {
+    "id": "recorrido-moodboard",
+    "label": "Aplicar una pantalla del moodboard",
+    "focus": [
+     "input",
+     "mockup",
+     "spec",
+     "brain",
+     "builder",
+     "ui",
+     "approver",
+     "eval",
+     "evidencia",
+     "human",
+     "main"
+    ],
+    "note": "Pantalla nueva: Mockup dev-xplain -> Spec + Coherencia -> Builder + Verificador -> UI (Brain) -> Evidencia -> Tu OK -> main local."
+   },
+   {
+    "id": "carril-expres",
+    "label": "Carril exprés",
+    "focus": [
+     "input",
+     "explorador",
+     "builder",
+     "eval",
+     "human",
+     "main"
+    ],
+    "note": "Parches de Dependabot sin modelo (0 $) -> Verificador en contenedor desechable -> Tu OK de Ignacio -> main local."
+   },
+   {
+    "id": "carril-urgencia",
+    "label": "Carril de urgencia",
+    "focus": [
+     "urgencia",
+     "main",
+     "sec",
+     "code",
+     "approver",
+     "eval"
+    ],
+    "note": "Commit firmado con clave SSH externa de Ignacio -> revisión post-mortem por la fábrica en < 24 h."
+   }
+  ]
+ },
+ "lanes": [
+  {
+   "id": "in",
+   "label": "Entrada, Triaje y Memoria"
+  },
+  {
+   "id": "build",
+   "label": "Mockup, Spec, Coherencia y Verificador"
+  },
+  {
+   "id": "rev",
+   "label": "Revisión en paralelo (4)"
+  },
+  {
+   "id": "dec",
+   "label": "Approver, Evaluación, Evidencia y Tu OK",
+   "variant": "exception"
+  },
+  {
+   "id": "datos",
+   "label": "Carril de urgencia y main local"
+  }
+ ],
+ "mainPath": [
+  "input",
+  "mockup",
+  "spec",
+  "builder",
+  "sec",
+  "approver",
+  "eval",
+  "evidencia",
+  "human",
+  "main"
+ ],
+ "nodes": [
+  {
+   "id": "input",
+   "lane": "in",
+   "col": 0,
+   "type": "external",
+   "label": "Entrada + Analyze",
+   "sublabel": "Código · 5 fuentes (15m)",
+   "width": 144
+  },
+  {
+   "id": "explorador",
+   "lane": "in",
+   "col": 1,
+   "type": "backend",
+   "label": "Explorador / Exprés",
+   "sublabel": "Sonnet 5.5 · solo lectura",
+   "width": 144
+  },
+  {
+   "id": "brain",
+   "lane": "in",
+   "col": 2,
+   "type": "database",
+   "label": "Brain",
+   "sublabel": "wiki, reglas y sistema diseño",
+   "width": 144
+  },
+  {
+   "id": "mockup",
+   "lane": "build",
+   "col": 0,
+   "type": "frontend",
+   "label": "Mockup",
+   "sublabel": "dev-xplain · pantalla nueva",
+   "width": 144
+  },
+  {
+   "id": "spec",
+   "lane": "build",
+   "col": 1,
+   "type": "backend",
+   "label": "Spec + Coherencia",
+   "sublabel": "Opus 5.5 · FTD/SDD + OK Ignacio",
+   "width": 144
+  },
+  {
+   "id": "builder",
+   "lane": "build",
+   "col": 2,
+   "type": "backend",
+   "label": "Builder + Verificador",
+   "sublabel": "Opus 5.5 · TDD en worktree",
+   "width": 144
+  },
+  {
+   "id": "sec",
+   "lane": "rev",
+   "col": 2,
+   "type": "security",
+   "label": "Seguridad",
+   "sublabel": "Gemini 3.6 Flash · diff filtrado",
+   "width": 140
+  },
+  {
+   "id": "ux",
+   "lane": "rev",
+   "col": 3,
+   "type": "frontend",
+   "label": "UX",
+   "sublabel": "Gemini 3.6 Flash · flujo y uso",
+   "width": 140
+  },
+  {
+   "id": "ui",
+   "lane": "rev",
+   "col": 4,
+   "type": "frontend",
+   "label": "UI",
+   "sublabel": "Sonnet 5.5 · Playwright + diseño",
+   "width": 140
+  },
+  {
+   "id": "code",
+   "lane": "rev",
+   "col": 5,
+   "type": "backend",
+   "label": "Código",
+   "sublabel": "Sonnet 5.5 · convenciones",
+   "width": 140
+  },
+  {
+   "id": "approver",
+   "lane": "dec",
+   "col": 2,
+   "type": "messagebus",
+   "label": "Approver",
+   "sublabel": "Sonnet 5.5 · 4/4 con evidencia",
+   "width": 140
+  },
+  {
+   "id": "eval",
+   "lane": "dec",
+   "col": 3,
+   "type": "messagebus",
+   "label": "Evaluación + Router",
+   "sublabel": "Telemetría · calidad y coste",
+   "width": 140
+  },
+  {
+   "id": "evidencia",
+   "lane": "dec",
+   "col": 4,
+   "type": "frontend",
+   "label": "Evidencia visual",
+   "sublabel": "Playwright · antes/después",
+   "width": 140
+  },
+  {
+   "id": "human",
+   "lane": "dec",
+   "col": 5,
+   "type": "external",
+   "label": "Tu OK · Ignacio",
+   "sublabel": "Ignacio · fusionar o descartar",
+   "width": 140
+  },
+  {
+   "id": "urgencia",
+   "lane": "datos",
+   "col": 4,
+   "type": "security",
+   "label": "Carril urgencia",
+   "sublabel": "Ignacio · firma SSH + rev <24h",
+   "width": 140
+  },
+  {
+   "id": "main",
+   "lane": "datos",
+   "col": 5,
+   "type": "cloud",
+   "label": "main local",
+   "sublabel": "cerrar.py · main local (sin push)",
+   "width": 140
+  }
+ ],
+ "edges": [
+  {
+   "id": "e1_mock",
+   "from": "input",
+   "to": "mockup",
+   "variant": "emphasis"
+  },
+  {
+   "id": "e1_inv",
+   "from": "input",
+   "to": "explorador",
+   "variant": "default"
+  },
+  {
+   "id": "e2_mock",
+   "from": "mockup",
+   "to": "spec",
+   "variant": "emphasis"
+  },
+  {
+   "id": "e2_inv",
+   "from": "explorador",
+   "to": "spec",
+   "variant": "default"
+  },
+  {
+   "id": "e2_bld",
+   "from": "spec",
+   "to": "builder",
+   "variant": "emphasis"
+  },
+  {
+   "id": "e4_sec",
+   "from": "builder",
+   "to": "sec",
+   "variant": "emphasis"
+  },
+  {
+   "id": "e4_ux",
+   "from": "builder",
+   "to": "ux",
+   "variant": "default"
+  },
+  {
+   "id": "e4_ui",
+   "from": "builder",
+   "to": "ui",
+   "variant": "default"
+  },
+  {
+   "id": "e4_code",
+   "from": "builder",
+   "to": "code",
+   "variant": "default"
+  },
+  {
+   "id": "e5_sec",
+   "from": "sec",
+   "to": "approver",
+   "variant": "emphasis"
+  },
+  {
+   "id": "e5_ux",
+   "from": "ux",
+   "to": "approver",
+   "variant": "default"
+  },
+  {
+   "id": "e5_ui",
+   "from": "ui",
+   "to": "approver",
+   "variant": "default"
+  },
+  {
+   "id": "e5_code",
+   "from": "code",
+   "to": "approver",
+   "variant": "default"
+  },
+  {
+   "id": "e6_eval",
+   "from": "approver",
+   "to": "eval",
+   "variant": "emphasis"
+  },
+  {
+   "id": "e8_evid",
+   "from": "eval",
+   "to": "evidencia",
+   "variant": "emphasis"
+  },
+  {
+   "id": "e8_hum",
+   "from": "evidencia",
+   "to": "human",
+   "variant": "emphasis"
+  },
+  {
+   "id": "e9_main",
+   "from": "human",
+   "to": "main",
+   "variant": "emphasis"
+  },
+  {
+   "id": "e_urg",
+   "from": "urgencia",
+   "to": "main",
+   "variant": "security"
+  },
+  {
+   "id": "b1",
+   "from": "brain",
+   "to": "spec",
+   "variant": "dashed"
+  },
+  {
+   "id": "b2",
+   "from": "brain",
+   "to": "builder",
+   "variant": "dashed"
+  }
+ ]
+}

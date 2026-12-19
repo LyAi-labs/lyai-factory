@@ -1,0 +1,23 @@
+<style>
+#entradas-menu{position:fixed;z-index:50;width:300px;padding:8px;border-radius:12px;background:#0E2A34;color:#E8F3F5;border:1px solid #24505E;box-shadow:0 12px 32px rgba(0,0,0,.35);font:14px/1.35 system-ui,sans-serif}
+#entradas-menu[hidden]{display:none}
+#entradas-menu div{padding:9px 10px;border-radius:8px}
+#entradas-menu b{display:block;font-size:15px}
+#entradas-menu small{color:#9FB9C1;font-size:13px}
+#node-entradas{cursor:pointer}
+</style>
+<div id="entradas-menu" hidden>
+<div><b>Errores</b><small>Loki y Alertmanager</small></div>
+<div><b>Issues y Dependabot</b><small>GitHub del proyecto</small></div>
+<div><b>Tareas</b><small>mensaje libre (tarea.py) · queue.md</small></div>
+<div><b>Notas de Aurelio</b><small>triaje: REAL y decisión</small></div>
+<div><b>Carril de urgencia</b><small>commit firmado por Ignacio (rev &lt; 24 h)</small></div>
+</div>
+<script>
+(function(){var n=document.getElementById('node-entradas'),m=document.getElementById('entradas-menu');if(!n||!m)return;
+function colocar(){var r=n.getBoundingClientRect();m.style.left=Math.max(8,r.left)+'px';m.style.top=(r.bottom+8)+'px'}
+n.addEventListener('click',function(e){e.stopPropagation();m.hidden=!m.hidden;colocar()});
+document.addEventListener('click',function(e){if(!m.contains(e.target))m.hidden=true});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')m.hidden=true});
+window.addEventListener('resize',colocar);window.addEventListener('scroll',colocar,true)})();
+</script>

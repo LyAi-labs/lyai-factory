@@ -1,0 +1,207 @@
+{
+  "_nota": "Estado de implementacion y criterio 'hecho cuando' de cada nodo de la Factoria (T11). Ningun nodo puede estar 'hecho' sin 'prueba' ejecutable en verde (rutas relativas a la raiz del repo). Valores: hecho | en prueba | pendiente.",
+  "input": {
+    "estado": "hecho",
+    "hecho_cuando": "Recoge las 5 fuentes de entrada cada 15 min, escribe inbox.json y last-run.json por proyecto y asigna destino y estado a cada entrada.",
+    "prueba": "python3 tests/test_estado_entradas.py",
+    "evidencia": "49 entradas reales verificadas con destino y estado (0 huerfanas) y 6/6 fuentes ok en un proyecto piloto."
+  },
+  "entradas": {
+    "estado": "hecho",
+    "hecho_cuando": "Recoge las 5 fuentes de entrada (Errores, GitHub/Dependabot, Tareas queue.md/conversacion y Notas de Aurelio) aisladas por proyecto.",
+    "prueba": "python3 tests/test_estado_entradas.py",
+    "evidencia": "Verificado en test_estado_entradas.py y test_descartar.py."
+  },
+  "err": {
+    "estado": "hecho",
+    "hecho_cuando": "Extrae errores de contenedores del proyecto en Loki y alertas activas en Alertmanager sin inyeccion PromQL.",
+    "prueba": "python3 tests/test_estado_entradas.py",
+    "evidencia": "Sanitizacion de nombres de contenedor y consulta Loki verificada en un proyecto piloto."
+  },
+  "iss": {
+    "estado": "hecho",
+    "hecho_cuando": "Extrae issues abiertas y alertas de Dependabot del repositorio GitHub configurado en .factory/proyecto.json.",
+    "prueba": "python3 tests/test_estado_entradas.py",
+    "evidencia": "7 alertas reales de Dependabot extraidas y clasificadas en un proyecto piloto."
+  },
+  "task": {
+    "estado": "hecho",
+    "hecho_cuando": "Registra tareas de conversacion (tarea.py) y de queue.md, permite cerrarlas (--cerrar) y descartarlas (descartar.py) sin que reaparezcan al regenerar la Entrada.",
+    "prueba": "python3 tests/test_descartar.py",
+    "evidencia": "T7 OK: descarte + cierre verificados tras regenerar Entrada (fallos=0)."
+  },
+  "filtro": {
+    "estado": "hecho",
+    "hecho_cuando": "Deduplica entradas, oculta las 8 familias de secretos (fugas=0/8 en test_vivo.py) y bloquea lecturas de secretos en hooks (32/32 en test_secrets_guard.py).",
+    "prueba": "python3 tests/test_vivo.py",
+    "evidencia": "15/15 OK en test_vivo.py (0/8 fugas frente a 5/8 en la version anterior) y 32/32 en test_secrets_guard.py."
+  },
+  "analyze": {
+    "estado": "hecho",
+    "hecho_cuando": "Asigna sin modelos ni coste el destino (expres | spec | decision | investigar | duplicada) y estado (nueva -> spec -> aprobada -> en_fabrica -> fusionada | descartada) al 100 % del inbox.",
+    "prueba": "python3 tests/test_router_analyze.py",
+    "evidencia": "0 fallos en test_router_analyze.py y 49/49 entradas reales clasificadas en test_estado_entradas.py."
+  },
+  "expres": {
+    "estado": "hecho",
+    "hecho_cuando": "Genera spec determinista sin modelo (0,00 $) para parches menores de Dependabot en paquetes no vigilados y el procesador diario la enruta dentro del tope.",
+    "prueba": "python3 tests/test_procesar.py",
+    "evidencia": "T8 OK: procesador diario dry-run verificado con carril expres a 0,00 $."
+  },
+  "verificador": {
+    "estado": "hecho",
+    "hecho_cuando": "Ejecuta las pruebas en un contenedor Docker efimero aislado (--rm, --network none, limites de memoria y PIDs) sin tocar contenedores de produccion.",
+    "prueba": "python3 tests/test_orquestar.py",
+    "evidencia": "7/7 en test_orquestar.py y 28/28 en test_validar_spec.py (rechaza pruebas que tocan contenedores vivos)."
+  },
+  "scratch": {
+    "estado": "hecho",
+    "hecho_cuando": "Las pruebas usan base de datos efimera o aislada; los hooks y validadores bloquean cualquier recreacion o borrado de volumenes de produccion.",
+    "prueba": "python3 tests/test_solo_lectura_bash.py",
+    "evidencia": "84/84 casos en test_solo_lectura_bash.py (63 de rechazo) y 28/28 en test_validar_spec.py."
+  },
+  "pg": {
+    "estado": "hecho",
+    "hecho_cuando": "Protegida frente a escrituras o lecturas de credenciales desde agentes no autorizados mediante hooks deterministas.",
+    "prueba": "python3 tests/test_solo_lectura_bash.py",
+    "evidencia": "32/32 casos en test_secrets_guard.py y 84/84 en test_solo_lectura_bash.py."
+  },
+  "mongo": {
+    "estado": "hecho",
+    "hecho_cuando": "Protegida frente a escrituras o recreaciones destructivas desde agentes mediante hooks deterministas.",
+    "prueba": "python3 tests/test_solo_lectura_bash.py",
+    "evidencia": "84/84 casos en test_solo_lectura_bash.py."
+  },
+  "router": {
+    "estado": "hecho",
+    "hecho_cuando": "Clasifica el riesgo del diff (backend, BD, rutas, secretos, hooks, .factory) y exige aprobacion humana en Tu OK sin atajo directo a produccion.",
+    "prueba": "python3 tests/test_router_analyze.py",
+    "evidencia": "0 fallos en test_router_analyze.py y sin atajo 'solo visual' en test_diagramas.py."
+  },
+  "human": {
+    "estado": "hecho",
+    "hecho_cuando": "Ignacio dispone de los botones Aprobar spec, Fusionar y Descartar en la extension de VS Code con confirmacion modal y respaldo CLI (aprobar.py, cerrar.py, descartar.py).",
+    "prueba": "python3 tests/test_cerrar.py",
+    "evidencia": "T9 OK: botones verificados en vscode/extension.js, factoria.vsix empaquetado y cerrar.py probado."
+  },
+  "main": {
+    "estado": "hecho",
+    "hecho_cuando": "nucleo/cerrar.py comprueba el veto de Aurelius en modo fail-closed y STOP, hace cherry-pick de la rama de la tarea a main local sin push ni despliegue y anota en ACTIVITY.md.",
+    "prueba": "python3 tests/test_cerrar.py",
+    "evidencia": "T9 OK en test_cerrar.py + 12/12 en test_veto_guard.py."
+  },
+  "explorador": {
+    "estado": "en prueba",
+    "hecho_cuando": "Investiga en solo lectura una entrada real de tipo 'investigar' (errores de Loki) y escribe la causa raiz verificable antes de pasar al Spec writer.",
+    "prueba": null,
+    "evidencia": "Enrutado en procesar.py (test_procesar.py) y cerca de solo lectura (84/84); falta primera ejecucion real con modelo sobre un error de Loki."
+  },
+  "mockup": {
+    "estado": "hecho",
+    "hecho_cuando": "En una tarea de pantalla nueva o visual, publica el mockup/evidencia en dev-xplain y registra el OK de Ignacio.",
+    "prueba": "python3 tests/test_evidencia_visual.py",
+    "evidencia": "Generacion automatica verificada en test_evidencia_visual.py con Playwright 390x844 en <publish dir>"
+  },
+  "spec": {
+    "estado": "en prueba",
+    "hecho_cuando": "Redacta al menos una spec real de funcionalidad (no un parche de 1 linea) que pasa validar-spec.py y recorre la cadena entera hasta main local.",
+    "prueba": null,
+    "evidencia": "Validador determinista en 28/28 (test_validar_spec.py) y spec real T5 (dnb-t5-arena-track-card-48px) validada y ejecutada hasta Tu OK."
+  },
+  "coherencia": {
+    "estado": "hecho",
+    "hecho_cuando": "Verifica en una spec SDD que spec.md, plan.md, tareas y constitucion no se contradicen antes de invocar al Builder, y caza una contradiccion plantada.",
+    "prueba": "python3 tests/test_coherencia_sdd.py",
+    "evidencia": "nucleo/coherencia_sdd.py aprueba SDD limpia y caza 2 contradicciones plantadas (Fuera de alcance en tasks.md y prohibicion constitucional en plan.md)."
+  },
+  "builder": {
+    "estado": "en prueba",
+    "hecho_cuando": "Implementa en worktree aislado al menos una tarea real de funcionalidad completa que supera Verificador, 4 revisores y Approver y se fusiona en main.",
+    "prueba": null,
+    "evidencia": "Aislamiento por worktree (solo-worktree.py), 7/7 en test_orquestar.py y piloto real T5 (commit 5e448a0 -> bf6a0e4) aprobado por 4/4 revisores y Approver."
+  },
+  "sec": {
+    "estado": "en prueba",
+    "hecho_cuando": "Caza su defecto plantado en casos_revisores.py, aprueba el caso limpio Y emite al menos un rechazo justificado real en una ejecucion de la fabrica.",
+    "prueba": null,
+    "evidencia": "Caza el defecto plantado de seguridad y aprueba el limpio en casos_revisores.py; pendiente primer rechazo justificado real."
+  },
+  "ux": {
+    "estado": "en prueba",
+    "hecho_cuando": "Caza su defecto plantado en casos_revisores.py, aprueba el caso limpio Y emite al menos un rechazo justificado real en una ejecucion de la fabrica.",
+    "prueba": null,
+    "evidencia": "Caza el defecto plantado de UX y aprueba el limpio en casos_revisores.py; pendiente primer rechazo justificado real."
+  },
+  "ui": {
+    "estado": "hecho",
+    "hecho_cuando": "Mide con Playwright contra el Sistema de Diseno de LyAi en el Brain (T12), caza su defecto plantado Y emite sobre una captura real un veredicto citando reglas y medidas del sistema de diseno.",
+    "prueba": "python3 tests/test_sistema_diseno.py",
+    "evidencia": "T12 OK en test_sistema_diseno.py: mide con Playwright sobre app/captura real (<publish dir>), valida veredicto con validar-veredicto.py y caza 4 defectos plantados citando SD-TOK-*, SD-COMP-* y SD-EXT-*."
+  },
+  "code": {
+    "estado": "en prueba",
+    "hecho_cuando": "Caza su defecto plantado en casos_revisores.py, aprueba el caso limpio Y emite al menos un rechazo justificado real en una ejecucion de la fabrica.",
+    "prueba": null,
+    "evidencia": "Caza el defecto plantado de codigo y aprueba el limpio en casos_revisores.py; pendiente primer rechazo justificado real."
+  },
+  "rev": {
+    "estado": "en prueba",
+    "hecho_cuando": "Los 4 revisores (Seguridad, UX, UI con Sistema de Diseno T12, y Codigo) han cazado su defecto plantado y cuentan con al menos un rechazo justificado real.",
+    "prueba": null,
+    "evidencia": "4/4 cazan su defecto plantado; pendiente T12 y rechazo justificado real."
+  },
+  "approver": {
+    "estado": "en prueba",
+    "hecho_cuando": "Rechaza un cambio con criterio incumplido (casos_fase2.py), valida el esquema de los 4 veredictos (validar-veredicto.py) Y aprueba con evidencia una tarea real de funcionalidad hasta Tu OK.",
+    "prueba": null,
+    "evidencia": "Caza criterio incumplido en casos_fase2.py, pasa 7/7 en test_orquestar.py y aprueba con evidencia el piloto real T5 (20261104-233212-3c9d9624ad1b) en un proyecto piloto hasta ESPERANDO_A_IGNACIO."
+  },
+  "appr": {
+    "estado": "en prueba",
+    "hecho_cuando": "Rechaza un cambio con criterio incumplido (casos_fase2.py), valida el esquema de los 4 veredictos (validar-veredicto.py) Y aprueba con evidencia una tarea real de funcionalidad hasta Tu OK.",
+    "prueba": null,
+    "evidencia": "Caza criterio incumplido en casos_fase2.py, pasa 7/7 en test_orquestar.py y aprueba con evidencia el piloto real T5 (20261104-233212-3c9d9624ad1b) en un proyecto piloto hasta ESPERANDO_A_IGNACIO."
+  },
+  "brain": {
+    "estado": "hecho",
+    "hecho_cuando": "20 afirmaciones del Brain contrastadas con el codigo real dan >= 90 % ciertas (18/20) Y el Sistema de Diseno de LyAi (T12) esta integrado y medido por el revisor de UI.",
+    "prueba": "python3 tests/test_sistema_diseno.py",
+    "evidencia": "20/20 afirmaciones del Brain contrastadas con el codigo (100 % en test_estado_nodos.py) + Sistema de Diseno T12 integrado y medido con Playwright en test_sistema_diseno.py."
+  },
+  "evidencia": {
+    "estado": "hecho",
+    "hecho_cuando": "Genera automaticamente en dev-xplain la pagina con capturas Playwright (antes y despues) cuando una tarea visual llega a Tu OK.",
+    "prueba": "python3 tests/test_evidencia_visual.py",
+    "evidencia": "nucleo/evidencia_visual.py conectado a orquestar.py y verificado en test_evidencia_visual.py sobre la ejecucion real T5 (20261104-233212-3c9d9624ad1b)."
+  },
+  "urgencia": {
+    "estado": "hecho",
+    "hecho_cuando": "Ignacio autoriza ('aplica' / 'EJECUTA') la propuesta de carril de urgencia con firma SSH externa (T2) y se completa una revision post-mortem en < 24 h.",
+    "prueba": "python3 tests/test_urgencia.py",
+    "evidencia": "nucleo/urgencia.py verifica firma SSH con docs/allowed_signers_ignacio (2 claves externas, rechaza sin firma y clave local) y gestiona post-mortem < 24 h en test_urgencia.py."
+  },
+  "prod": {
+    "estado": "hecho",
+    "hecho_cuando": "Despliegue desde worktree limpio independiente con clave CI restringida, comprobacion del veto de Aurelius, smoke test real y rollback automatico probado.",
+    "prueba": "python3 tests/test_desplegar.py",
+    "evidencia": "nucleo/desplegar.py verifica --ejecuta-por Ignacio, veto fail-closed, worktree limpio, smoke test y rollback automatico en test_desplegar.py (4/4 escenarios)."
+  },
+  "aur": {
+    "estado": "hecho",
+    "hecho_cuando": "El triaje de Aurelio inyecta hallazgos REAL y DECISION-IGNACIO en la Entrada y refleja el cierre de flags resueltas sin reabrirlas.",
+    "prueba": "python3 tests/test_aurelius_sync.py",
+    "evidencia": "entrada.py cruza digest_triaged.md con flags cerradas en Claude.jsonl (SEC-023 filtrada automaticamente), verificado en test_aurelius_sync.py."
+  },
+  "eval": {
+    "estado": "hecho",
+    "hecho_cuando": "Tras el Verificador y antes del Router, emite el informe estructurado de Calidad, Comportamiento (Behavioral Evals), Economia y Fiabilidad por ejecucion.",
+    "prueba": "python3 tests/test_context_engine.py",
+    "evidencia": "Emite context_pack.json v2 (context_engine.py, 4 planos LyAi OS) y expediente.json (vector Q = C, S, F, A, R, E) en cada ejecucion de orquestar.py."
+  },
+  "lab": {
+    "estado": "hecho",
+    "hecho_cuando": "Ejecuta un corpus etiquetado de 30-50 casos para comparar dos configuraciones de modelos o prompts sin tocar produccion.",
+    "prueba": "python3 tests/test_benchmark_lab.py",
+    "evidencia": "nucleo/benchmark.py ejecuta 36/36 casos etiquetados (31 defectos plantados cazados, 0 falsos positivos, Q=1.0) en test_benchmark_lab.py."
+  }
+}

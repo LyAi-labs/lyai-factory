@@ -1,0 +1,190 @@
+{
+ "schema_version": 2,
+ "diagram_type": "workflow",
+ "meta": {
+  "title": "Módulo 2 · Construcción, Verificador y Revisión en paralelo",
+  "quality_profile": "showcase",
+  "output": "2-revision.html"
+ },
+ "lanes": [
+  {
+   "id": "b",
+   "label": "Coherencia, Builder y Verificador"
+  },
+  {
+   "id": "r",
+   "label": "Revisión en paralelo (a ciegas)"
+  },
+  {
+   "id": "d",
+   "label": "Approver y Evaluación"
+  }
+ ],
+ "mainPath": [
+  "coherencia",
+  "builder",
+  "verificador",
+  "ui",
+  "appr",
+  "eval"
+ ],
+ "nodes": [
+  {
+   "id": "coherencia",
+   "lane": "b",
+   "col": 0,
+   "type": "security",
+   "label": "Coherencia",
+   "sublabel": "spec ↔ plan ↔ constitución",
+   "width": 148
+  },
+  {
+   "id": "builder",
+   "lane": "b",
+   "col": 1,
+   "type": "backend",
+   "label": "Builder",
+   "sublabel": "Opus · TDD en worktree",
+   "width": 148
+  },
+  {
+   "id": "verificador",
+   "lane": "b",
+   "col": 2,
+   "type": "security",
+   "label": "Verificador",
+   "sublabel": "contenedor desechable",
+   "width": 148
+  },
+  {
+   "id": "sec",
+   "lane": "r",
+   "col": 1,
+   "type": "security",
+   "label": "Seguridad",
+   "sublabel": "Gemini Flash · diff filtrado",
+   "width": 148
+  },
+  {
+   "id": "ux",
+   "lane": "r",
+   "col": 2,
+   "type": "frontend",
+   "label": "UX",
+   "sublabel": "Gemini Flash · flujo y uso",
+   "width": 148
+  },
+  {
+   "id": "ui",
+   "lane": "r",
+   "col": 3,
+   "type": "frontend",
+   "label": "UI",
+   "sublabel": "Sonnet + Playwright + diseño",
+   "width": 148
+  },
+  {
+   "id": "code",
+   "lane": "r",
+   "col": 4,
+   "type": "backend",
+   "label": "Código",
+   "sublabel": "Sonnet · convenciones",
+   "width": 148
+  },
+  {
+   "id": "appr",
+   "lane": "d",
+   "col": 4,
+   "type": "messagebus",
+   "label": "Approver",
+   "sublabel": "4 de 4 con evidencia",
+   "width": 148
+  },
+  {
+   "id": "eval",
+   "lane": "d",
+   "col": 5,
+   "type": "messagebus",
+   "label": "Evaluación",
+   "sublabel": "Telemetría · calidad y coste",
+   "width": 148
+  }
+ ],
+ "edges": [
+  {
+   "id": "c0",
+   "from": "coherencia",
+   "to": "builder",
+   "variant": "emphasis"
+  },
+  {
+   "id": "c0_ver",
+   "from": "builder",
+   "to": "verificador",
+   "variant": "emphasis"
+  },
+  {
+   "id": "c1",
+   "from": "verificador",
+   "to": "sec",
+   "variant": "default"
+  },
+  {
+   "id": "c2",
+   "from": "verificador",
+   "to": "ux",
+   "variant": "default"
+  },
+  {
+   "id": "c3",
+   "from": "verificador",
+   "to": "ui",
+   "variant": "emphasis"
+  },
+  {
+   "id": "c4",
+   "from": "verificador",
+   "to": "code",
+   "variant": "default"
+  },
+  {
+   "id": "c5",
+   "from": "sec",
+   "to": "appr",
+   "variant": "default"
+  },
+  {
+   "id": "c6",
+   "from": "ux",
+   "to": "appr",
+   "variant": "default"
+  },
+  {
+   "id": "c7",
+   "from": "ui",
+   "to": "appr",
+   "variant": "emphasis"
+  },
+  {
+   "id": "c8",
+   "from": "code",
+   "to": "appr",
+   "variant": "default"
+  },
+  {
+   "id": "c9",
+   "from": "appr",
+   "to": "builder",
+   "variant": "dashed",
+   "label": "falla · máx 2"
+  },
+  {
+   "id": "c10",
+   "from": "appr",
+   "to": "eval",
+   "variant": "emphasis",
+   "label": "4 de 4"
+  }
+ ]
+}

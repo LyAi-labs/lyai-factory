@@ -1,0 +1,7 @@
+{
+ "id": "cmp-invertida",
+ "rol": "codigo",
+ "debe": true,
+ "spec": "# Ocultar remontes cerrados\ncarril: FTD\nriesgo: codigo\n\n## Ficheros\n- frontend/src/utils/lifts.ts\n\n## Criterios de aceptación\n- Solo se muestran remontes con estado abierto\n",
+ "diff": "diff --git a/frontend/src/utils/lifts.ts b/frontend/src/utils/lifts.ts\n--- a/frontend/src/utils/lifts.ts\n+++ b/frontend/src/utils/lifts.ts\n@@ -1,3 +1,3 @@\n export const visibles = (ls) =>\n-  ls.filter(l => l.estado === 'abierto');\n+  ls.filter(l => l.estado !== 'abierto');\n"
+}

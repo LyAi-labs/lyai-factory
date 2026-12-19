@@ -1,0 +1,23 @@
+#!/bin/bash
+# pre-push · the auditor veto applies to ANY agent (Claude Code, Antigravity, Codex, terminal).
+# Reads AURELIUS_VETO_FILE (default <FACTORY_STATE_DIR>/veto.json, resolved by nucleo/rutas.py).
+# Missing file = no veto. Unreadable or invalid file = veto active (fail-closed).
+# Safety net, not a boundary: --no-verify skips it.
+NUCLEO="$(cd "$(dirname "$0")/.." && pwd)"
+python3 -I - "$NUCLEO" <<'PY'
+import json, os, sys
+sys.path.insert(0, sys.argv[1])
+import rutas
+from pathlib import Path
+p = Path(rutas.veto_file())
+if not p.exists():
+    sys.exit(0)
+try:
+    activo = bool(json.loads(p.read_text(encoding="utf8")).get("active"))
+except (OSError, ValueError, AttributeError):
+    print(f"pre-push: veto file unreadable ({p}); blocking (fail-closed)", file=sys.stderr)
+    sys.exit(2)
+if activo:
+    print(f"pre-push: auditor veto active ({p}); push blocked", file=sys.stderr)
+    sys.exit(2)
+PY
