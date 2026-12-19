@@ -9,6 +9,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "nucleo"))
 import gateway_local
 
 
+@unittest.skipUnless(gateway_local.esta_disponible(), "Ollama no disponible en local (se prueba solo donde hay modelo local)")
 class TestGatewayLocal(unittest.TestCase):
     def test_01_conexion(self):
         self.assertTrue(gateway_local.esta_disponible(), "Ollama debe estar accesible localmente")
