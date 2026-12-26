@@ -80,6 +80,15 @@ python3 nucleo/tablero.py
 
 Connect any repository by adding a project card at `<project>/.factory/proyecto.json` (schema: [`docs/proyecto.schema.json`](docs/proyecto.schema.json)).
 
+### VS Code companion extension (standalone)
+
+Download the pre-built `.vsix` from [**LyAi-labs/lyai-factory-vscode**](https://github.com/LyAi-labs/lyai-factory-vscode/releases/tag/v1.0.0):
+
+```bash
+curl -LO https://github.com/LyAi-labs/lyai-factory-vscode/releases/download/v1.0.0/lyai-factory-1.0.0.vsix
+code --install-extension lyai-factory-1.0.0.vsix --force
+```
+
 ## Repository layout
 
 | Path | What |
